@@ -402,6 +402,10 @@ export default function ChatPage() {
   const loadHistory = useCallback(async () => {
     try {
       const res = await fetch(`/api/history?limit=50&t=${Date.now()}`, { cache: 'no-store' });
+      if (res.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
       const data = await res.json();
       autoScrollRef.current = true;
       setMessages(data.messages || []);
@@ -484,6 +488,10 @@ export default function ChatPage() {
     prevScrollHeightRef.current = scrollContainerRef.current?.scrollHeight ?? null;
     try {
       const res = await fetch(`/api/history?limit=50&before=${oldestId}&t=${Date.now()}`, { cache: 'no-store' });
+      if (res.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
       const data = await res.json();
       if ((data.messages || []).length > 0) {
         setMessages((prev) => [...data.messages, ...prev]);
@@ -549,6 +557,10 @@ export default function ChatPage() {
           images: images.map(({ data, mediaType }) => ({ data, mediaType })),
         }),
       });
+      if (res.status === 401) {
+        window.location.href = '/login';
+        return;
+      }
       const data = await res.json();
 
       if (!res.ok) throw new Error(data.error || '응답 오류');

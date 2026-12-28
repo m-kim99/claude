@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
+import { isAuthenticated } from '@/lib/auth';
 import { createServerClient } from '@/lib/supabase';
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY! });
@@ -69,6 +70,9 @@ function stripUrlImages(messages: BlockMessage[]): BlockMessage[] {
 }
 
 export async function POST(req: NextRequest) {
+  if (!(await isAuthenticated(req))) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const { content, contextMode = '20turns', images = [] } = await req.json();
     const text: string = typeof content === 'string' ? content : '';
